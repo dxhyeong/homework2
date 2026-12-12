@@ -37,15 +37,15 @@
   function renderDiagnosis() {
     const { v, power, delta, hdf, hdfWatch, pwf, pwfWatch, twf, wearWatch, lateLoad } = latest;
     const items = [];
-    if (twf) items.push({ level:'danger', title:'목표 1 · TWF / 공구 마모', desc:`마모 ${fmt(v.wear)}분 — 195~200분 이상 위험, 공구 교체 및 수명 확인이 필요합니다.` });
-    else if (wearWatch || lateLoad) items.push({ level:'warn', title:'목표 1 · 마모 후반부 부하', desc:`${fmt(v.wear)}분${lateLoad ? ' · 저속·고토크 부하 중첩' : ''} — 부하를 제한하고 공구 상태를 확인하세요.` });
-    else items.push({ level:'good', title:'목표 1 · 공구 마모', desc:'마모 시간 190분 미만 — 정상 관리 구간' });
-    if (hdf) items.push({ level:'danger', title:'목표 2 · HDF 열방출 실패 위험', desc:`ΔT ${fmt(delta,1)}K · 대기 ${fmt(v.air,1)}K — 절삭유 유량과 열교환 상태를 점검하세요.` });
-    else if (hdfWatch) items.push({ level:'warn', title:'목표 2 · 열방출 주의', desc:`ΔT ${fmt(delta,1)}K — 9.0K 미만입니다. 절삭유 회로를 확인하세요.` });
-    else items.push({ level:'good', title:'목표 2 · 열방출', desc:`온도차 ${fmt(delta,1)}K — 열방출 지표 정상` });
-    if (pwf) items.push({ level:'danger', title:'목표 2 · PWF 동력 이탈', desc:`구동 출력 ${fmt(power)}W — 3,500~9,000W 범위 밖입니다. RPM·토크 설정을 확인하세요.` });
-    else if (pwfWatch) items.push({ level:'warn', title:'목표 2 · 출력 상한 주의', desc:`구동 출력 ${fmt(power)}W — 8,500W 이상입니다. 부하 상승을 주시하세요.` });
-    else items.push({ level:'good', title:'목표 2 · 구동 출력', desc:`구동 출력 ${fmt(power)}W — 관리 범위 정상` });
+    if (twf) items.push({ level:'danger', title:'공구 마모', desc:`마모 ${fmt(v.wear)}분 — 195~200분 이상 위험, 공구 교체 및 수명 확인이 필요합니다.` });
+    else if (wearWatch || lateLoad) items.push({ level:'warn', title:'공구 마모', desc:`${fmt(v.wear)}분${lateLoad ? ' · 저속·고토크 부하 중첩' : ''} — 부하를 제한하고 공구 상태를 확인하세요.` });
+    else items.push({ level:'good', title:'공구 마모', desc:'마모 시간 190분 미만 — 정상 관리 구간' });
+    if (hdf) items.push({ level:'danger', title:'열방출', desc:`ΔT ${fmt(delta,1)}K · 대기 ${fmt(v.air,1)}K — 절삭유 유량과 열교환 상태를 점검하세요.` });
+    else if (hdfWatch) items.push({ level:'warn', title:'열방출', desc:`ΔT ${fmt(delta,1)}K — 9.0K 미만입니다. 절삭유 회로를 확인하세요.` });
+    else items.push({ level:'good', title:'열방출', desc:`온도차 ${fmt(delta,1)}K — 열방출 지표 정상` });
+    if (pwf) items.push({ level:'danger', title:'구동 출력', desc:`구동 출력 ${fmt(power)}W — 3,500~9,000W 범위 밖입니다. RPM·토크 설정을 확인하세요.` });
+    else if (pwfWatch) items.push({ level:'warn', title:'구동 출력', desc:`구동 출력 ${fmt(power)}W — 8,500W 이상입니다. 부하 상승을 주시하세요.` });
+    else items.push({ level:'good', title:'구동 출력', desc:`구동 출력 ${fmt(power)}W — 관리 범위 정상` });
     const faults = items.filter(x=>x.level==='danger').length, warns=items.filter(x=>x.level==='warn').length;
     const gradeNote = v.grade === 'L';
     $('alertCount').textContent = faults + warns + (gradeNote ? 1 : 0);
@@ -56,7 +56,7 @@
     $('diagnosisIcon').textContent = faults ? '!' : warns || gradeNote ? '!' : '✓'; $('diagnosisIcon').style.color = faults ? 'var(--red)' : warns || gradeNote ? 'var(--amber)' : 'var(--green)'; $('diagnosisIcon').style.background = faults ? '#3a2228' : warns || gradeNote ? '#392f1e' : '#183027';
     $('diagnosisTitle').textContent = faults ? '이상 징후 감지' : warns || gradeNote ? '주의 항목 확인' : '현재 상태 진단'; $('severity').textContent = faults ? '위험' : warns || gradeNote ? '주의' : '정상'; $('severity').className = `severity-pill ${faults ? 'danger-severity' : warns || gradeNote ? 'warn-severity' : 'good-severity'}`;
     $('diagnosisDesc').textContent = faults ? '위험 지표가 감지되었습니다. 현장 조치 가이드를 확인하고 조건을 안정화하세요.' : warns || gradeNote ? '주의 또는 점검 권고 항목이 있습니다. 조치 가이드를 확인하세요.' : '주요 지표가 정상 운전 범위에 있습니다. 공정 조건을 유지하세요.';
-    $('diagnosisList').innerHTML = items.map(i=>`<div class="diagnosis-row"><span class="row-check ${i.level}">${i.level==='good'?'✓':'!'}</span><span><b>${i.title}</b><small>${i.desc}</small></span><span class="row-state ${i.level}">${i.level==='good'?'정상':i.level==='warn'?'주의':'위험'}</span></div>`).join('') + `<div class="diagnosis-row"><span class="row-check info">i</span><span><b>목표 3 · Type & RNF 사각지대</b><small>${v.grade==='L'?'L등급은 고장이 약 235건으로 가장 집중된 등급입니다.':'센서 임계치만으로 무작위 고장을 모두 포착할 수 없습니다.'} RNF p=0.301 — 현장 점검 병행</small></span><span class="row-state info-state">점검 권고</span></div>`;
+    $('diagnosisList').innerHTML = items.map(i=>`<div class="diagnosis-row"><span class="row-check ${i.level}">${i.level==='good'?'✓':'!'}</span><span><b>${i.title}</b><small>${i.desc}</small></span><span class="row-state ${i.level}">${i.level==='good'?'정상':i.level==='warn'?'주의':'위험'}</span></div>`).join('') + `<div class="diagnosis-row"><span class="row-check info">i</span><span><b>Type & RNF 사각지대</b><small>${v.grade==='L'?'L등급은 고장이 약 235건으로 가장 집중된 등급입니다.':'센서 임계치만으로 무작위 고장을 모두 포착할 수 없습니다.'} RNF p=0.301 — 현장 점검 병행</small></span><span class="row-state info-state">점검 권고</span></div>`;
     renderAction(faults, warns, gradeNote);
   }
   function renderAction(faults, warns, gradeNote) {
